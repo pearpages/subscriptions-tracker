@@ -33,9 +33,9 @@ beforeEach(() => {
     getItem: vi.fn().mockImplementation(async (key: string) => {
       return mockMetaStore.get(key) || null
     })
-  }
+  } as Partial<typeof localforage>
   
-  vi.spyOn(localforage, 'createInstance').mockReturnValue(mockMetaStoreInstance as any)
+  vi.spyOn(localforage, 'createInstance').mockReturnValue(mockMetaStoreInstance as typeof localforage)
 })
 
 describe('Subscription Service', () => {

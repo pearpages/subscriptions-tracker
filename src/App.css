@@ -26,6 +26,28 @@
   font-size: var(--font-size-sm);
 }
 
+.monthly-total {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(10px);
+}
+
+.total-label {
+  font-size: var(--font-size-sm);
+  opacity: 0.9;
+}
+
+.total-amount {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
 .app-main {
   flex: 1;
   padding: var(--space-lg) 0;

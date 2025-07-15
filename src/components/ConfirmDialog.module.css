@@ -1,0 +1,130 @@
+/* Dialog Overlay */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 1100;
+}
+
+/* Dialog Container */
+.dialog {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+}
+
+/* Dialog Header */
+.header {
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* Dialog Content */
+.content {
+  padding: var(--space-lg);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+/* Dialog Actions */
+.actions {
+  display: flex;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface-variant);
+}
+
+.cancelButton,
+.confirmButton {
+  flex: 1;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.cancelButton {
+  background-color: var(--color-background);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+
+.cancelButton:hover {
+  background-color: var(--color-surface);
+}
+
+.confirmButton {
+  color: white;
+}
+
+.confirmButton.default {
+  background-color: var(--color-primary);
+}
+
+.confirmButton.default:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.confirmButton.warning {
+  background-color: var(--color-warning);
+}
+
+.confirmButton.warning:hover {
+  background-color: #e0a800;
+}
+
+.confirmButton.danger {
+  background-color: var(--color-error);
+}
+
+.confirmButton.danger:hover {
+  background-color: #c82333;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 480px) {
+  .dialog {
+    margin: var(--space-sm);
+  }
+  
+  .header,
+  .content,
+  .actions {
+    padding: var(--space-md);
+  }
+  
+  .actions {
+    flex-direction: column;
+  }
+  
+  .cancelButton,
+  .confirmButton {
+    width: 100%;
+  }
+}
