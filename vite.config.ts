@@ -10,7 +10,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
-        name: 'Subscriptions Control',
+        name: 'Subscriptions Tracker',
         short_name: 'SubTracker',
         description: 'Track your recurring subscriptions and manage monthly spending',
         theme_color: '#000000',

@@ -47,7 +47,7 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Subscriptions Control</h1>
+        <h1>Subscriptions Tracker</h1>
         <p>Track your recurring subscriptions</p>
       </header>
 
