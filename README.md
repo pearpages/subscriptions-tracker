@@ -1,4 +1,4 @@
-# Control de Subscripciones
+# Subscriptions Control
 
 A lightweight, offline-first Progressive Web App (PWA) for tracking recurring subscriptions and managing monthly spending.
 

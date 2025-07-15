@@ -5,7 +5,7 @@ test.describe('Subscription Tracker PWA', () => {
     await page.goto('/');
     
     // Check that the app loads
-    await expect(page).toHaveTitle(/Control de Subscripciones/);
+    await expect(page).toHaveTitle(/Subscriptions Control/);
     
     // Check PWA manifest is present
     const manifestLink = page.locator('link[rel="manifest"]');
