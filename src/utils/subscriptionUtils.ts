@@ -31,6 +31,89 @@ export function formatPriceWithPeriod(amount: number, currency: string, period: 
 }
 
 /**
+ * Calculate renewal date from start date and period
+ */
+export function calculateRenewalDate(startDate: string, period: Subscription['period']): string {
+  const date = new Date(startDate);
+  
+  switch (period) {
+    case 'daily':
+      date.setDate(date.getDate() + 1);
+      break;
+    case 'weekly':
+      date.setDate(date.getDate() + 7);
+      break;
+    case 'monthly':
+      date.setMonth(date.getMonth() + 1);
+      break;
+    case 'yearly':
+      date.setFullYear(date.getFullYear() + 1);
+      break;
+  }
+  
+  return formatDateForInput(date);
+}
+
+/**
+ * Calculate start date from renewal date and period
+ */
+export function calculateStartDate(renewsOn: string, period: Subscription['period']): string {
+  const date = new Date(renewsOn);
+  
+  switch (period) {
+    case 'daily':
+      date.setDate(date.getDate() - 1);
+      break;
+    case 'weekly':
+      date.setDate(date.getDate() - 7);
+      break;
+    case 'monthly':
+      date.setMonth(date.getMonth() - 1);
+      break;
+    case 'yearly':
+      date.setFullYear(date.getFullYear() - 1);
+      break;
+  }
+  
+  return formatDateForInput(date);
+}
+
+/**
+ * Calculate days until renewal - handles both renewsOn and startDate
+ */
+export function getDaysUntilRenewalFromSubscription(subscription: Subscription): number {
+  let renewalDate: string;
+  
+  if (subscription.renewsOn) {
+    renewalDate = subscription.renewsOn;
+  } else if (subscription.startDate) {
+    renewalDate = calculateRenewalDate(subscription.startDate, subscription.period);
+  } else {
+    // Fallback - this shouldn't happen with proper validation
+    return 0;
+  }
+  
+  return getDaysUntilRenewal(renewalDate);
+}
+
+/**
+ * Format days until renewal for subscription - handles both date fields
+ */
+export function formatDaysUntilRenewalFromSubscription(subscription: Subscription): string {
+  const days = getDaysUntilRenewalFromSubscription(subscription);
+  
+  if (days < 0) {
+    return `${Math.abs(days)} days overdue`;
+  } else if (days === 0) {
+    return 'Renews today';
+  } else if (days === 1) {
+    return 'Renews tomorrow';
+  } else {
+    return `${days} days left`;
+  }
+}
+
+/**
  * Calculate days until renewal
  */
 export function getDaysUntilRenewal(renewsOn: string): number {
@@ -143,7 +226,9 @@ export interface ValidationError {
 export function validateSubscriptionData(data: {
   name: string;
   price: number;
-  renewsOn: string;
+  startDate?: string;
+  renewsOn?: string;
+  period: Subscription['period'];
 }): ValidationError[] {
   const errors: ValidationError[] = [];
   
@@ -155,12 +240,43 @@ export function validateSubscriptionData(data: {
     errors.push({ field: 'price', message: 'Price must be 0 or greater' });
   }
   
-  const renewalDate = new Date(data.renewsOn);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  // Either startDate or renewsOn must be provided
+  if (!data.startDate && !data.renewsOn) {
+    errors.push({ 
+      field: 'date', 
+      message: 'Either start date or renewal date must be provided' 
+    });
+  }
   
-  if (renewalDate < today) {
-    errors.push({ field: 'renewsOn', message: 'Renewal date must be today or in the future' });
+  // If both are provided, validate they're consistent
+  if (data.startDate && data.renewsOn) {
+    const expectedRenewal = calculateRenewalDate(data.startDate, data.period);
+    if (expectedRenewal !== data.renewsOn) {
+      errors.push({ 
+        field: 'date', 
+        message: 'Start date and renewal date are not consistent with the billing period' 
+      });
+    }
+  }
+  
+  // Validate renewal date if provided
+  if (data.renewsOn) {
+    const renewalDate = new Date(data.renewsOn);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (isNaN(renewalDate.getTime())) {
+      errors.push({ field: 'renewsOn', message: 'Invalid renewal date' });
+    }
+  }
+  
+  // Validate start date if provided
+  if (data.startDate) {
+    const startDate = new Date(data.startDate);
+    
+    if (isNaN(startDate.getTime())) {
+      errors.push({ field: 'startDate', message: 'Invalid start date' });
+    }
   }
   
   return errors;

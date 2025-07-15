@@ -141,6 +141,56 @@
   text-align: center;
 }
 
+/* Date Mode Selection */
+.dateMode {
+  margin-bottom: var(--space-md);
+}
+
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.radioLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  transition: background-color 0.2s ease;
+}
+
+.radioLabel:hover {
+  background-color: var(--color-surface-variant);
+}
+
+.radio {
+  accent-color: var(--color-primary);
+}
+
+.dateField {
+  margin-top: var(--space-sm);
+}
+
+.subLabel {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-xs);
+  font-weight: 500;
+}
+
+.calculatedDate {
+  margin-top: var(--space-xs);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  font-style: italic;
+}
+
 /* Action Buttons */
 .actions {
   display: flex;

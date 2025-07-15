@@ -1,5 +1,5 @@
 import type { Subscription } from '../types/subscription'
-import { formatPriceWithPeriod, formatDaysUntilRenewal, getDaysUntilRenewal } from '../utils/subscriptionUtils'
+import { formatPriceWithPeriod, formatDaysUntilRenewalFromSubscription, getDaysUntilRenewalFromSubscription } from '../utils/subscriptionUtils'
 import styles from './SubscriptionCard.module.css'
 
 interface SubscriptionCardProps {
@@ -9,7 +9,7 @@ interface SubscriptionCardProps {
 }
 
 export function SubscriptionCard({ subscription, onEdit, onDelete }: SubscriptionCardProps) {
-  const daysUntilRenewal = getDaysUntilRenewal(subscription.renewsOn)
+  const daysUntilRenewal = getDaysUntilRenewalFromSubscription(subscription)
   const isOverdue = daysUntilRenewal < 0
   const isDueSoon = daysUntilRenewal <= 3 && daysUntilRenewal >= 0
 
@@ -45,7 +45,7 @@ export function SubscriptionCard({ subscription, onEdit, onDelete }: Subscriptio
       </div>
 
       <div className={`${styles.renewal} ${isOverdue ? styles.overdueText : ''} ${isDueSoon ? styles.dueSoonText : ''}`}>
-        {formatDaysUntilRenewal(subscription.renewsOn)}
+        {formatDaysUntilRenewalFromSubscription(subscription)}
       </div>
 
       {subscription.notes && (
@@ -56,7 +56,7 @@ export function SubscriptionCard({ subscription, onEdit, onDelete }: Subscriptio
 
       <div className={styles.metadata}>
         <span className={styles.renewalDate}>
-          Renews: {new Date(subscription.renewsOn).toLocaleDateString()}
+          Renews: {subscription.renewsOn ? new Date(subscription.renewsOn).toLocaleDateString() : 'Not set'}
         </span>
       </div>
     </div>

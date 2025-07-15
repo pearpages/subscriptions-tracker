@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import type { Subscription, SubscriptionFormData } from '../types/subscription'
 import { SUBSCRIPTION_CATEGORIES } from '../types/subscription'
-import { validateSubscriptionData, formatDateForInput } from '../utils/subscriptionUtils'
+import { validateSubscriptionData, formatDateForInput, calculateRenewalDate, calculateStartDate } from '../utils/subscriptionUtils'
 import styles from './SubscriptionForm.module.css'
 
 interface SubscriptionFormProps {
@@ -17,11 +17,13 @@ export function SubscriptionForm({ subscription, onSubmit, onCancel, isEditing =
     price: 0,
     currency: 'EUR',
     period: 'monthly',
+    startDate: undefined,
     renewsOn: formatDateForInput(new Date()),
     category: '',
     notes: ''
   })
   
+  const [dateMode, setDateMode] = useState<'renewal' | 'start'>('renewal') // Which date field to show
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -32,18 +34,59 @@ export function SubscriptionForm({ subscription, onSubmit, onCancel, isEditing =
         price: subscription.price,
         currency: subscription.currency,
         period: subscription.period,
+        startDate: subscription.startDate,
         renewsOn: subscription.renewsOn,
         category: subscription.category || '',
         notes: subscription.notes || ''
       })
+      // Set date mode based on which date is available
+      if (subscription.startDate && !subscription.renewsOn) {
+        setDateMode('start')
+      } else {
+        setDateMode('renewal')
+      }
     }
   }, [subscription])
 
   const handleInputChange = (field: keyof SubscriptionFormData, value: string | number) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
+    setFormData(prev => {
+      const newData = { ...prev, [field]: value }
+      
+      // Auto-calculate the other date when period or one date changes
+      if (field === 'period' || field === 'startDate' || field === 'renewsOn') {
+        if (field === 'startDate' && value && typeof value === 'string') {
+          // Calculate renewsOn from startDate
+          newData.renewsOn = calculateRenewalDate(value, newData.period)
+        } else if (field === 'renewsOn' && value && typeof value === 'string') {
+          // Calculate startDate from renewsOn
+          newData.startDate = calculateStartDate(value, newData.period)
+        } else if (field === 'period') {
+          // Recalculate based on available date
+          if (newData.startDate) {
+            newData.renewsOn = calculateRenewalDate(newData.startDate, newData.period)
+          } else if (newData.renewsOn) {
+            newData.startDate = calculateStartDate(newData.renewsOn, newData.period)
+          }
+        }
+      }
+      
+      return newData
+    })
+    
     // Clear error when user starts typing
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }))
+    }
+  }
+
+  const handleDateModeChange = (mode: 'renewal' | 'start') => {
+    setDateMode(mode)
+    
+    // Clear the non-primary date field to let the system calculate it
+    if (mode === 'renewal') {
+      setFormData(prev => ({ ...prev, startDate: undefined }))
+    } else {
+      setFormData(prev => ({ ...prev, renewsOn: undefined }))
     }
   }
 
@@ -154,18 +197,81 @@ export function SubscriptionForm({ subscription, onSubmit, onCancel, isEditing =
           </div>
 
           <div className={styles.field}>
-            <label htmlFor="renewsOn" className={styles.label}>
-              Next Renewal Date *
+            <label className={styles.label}>
+              Date *
             </label>
-            <input
-              id="renewsOn"
-              type="date"
-              value={formData.renewsOn}
-              onChange={(e) => handleInputChange('renewsOn', e.target.value)}
-              className={`${styles.input} ${errors.renewsOn ? styles.inputError : ''}`}
-              required
-            />
-            {errors.renewsOn && <span className={styles.error}>{errors.renewsOn}</span>}
+            <div className={styles.dateMode}>
+              <div className={styles.radioGroup}>
+                <label className={styles.radioLabel}>
+                  <input
+                    type="radio"
+                    name="dateMode"
+                    value="renewal"
+                    checked={dateMode === 'renewal'}
+                    onChange={() => handleDateModeChange('renewal')}
+                    className={styles.radio}
+                  />
+                  I know the next renewal date
+                </label>
+                <label className={styles.radioLabel}>
+                  <input
+                    type="radio"
+                    name="dateMode"
+                    value="start"
+                    checked={dateMode === 'start'}
+                    onChange={() => handleDateModeChange('start')}
+                    className={styles.radio}
+                  />
+                  I know when it started
+                </label>
+              </div>
+            </div>
+            
+            {dateMode === 'renewal' ? (
+              <div className={styles.dateField}>
+                <label htmlFor="renewsOn" className={styles.subLabel}>
+                  Next Renewal Date
+                </label>
+                <input
+                  id="renewsOn"
+                  type="date"
+                  value={formData.renewsOn || ''}
+                  onChange={(e) => handleInputChange('renewsOn', e.target.value)}
+                  className={`${styles.input} ${errors.renewsOn ? styles.inputError : ''}`}
+                  required
+                />
+                {formData.startDate && (
+                  <div className={styles.calculatedDate}>
+                    Started: {new Date(formData.startDate).toLocaleDateString()}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className={styles.dateField}>
+                <label htmlFor="startDate" className={styles.subLabel}>
+                  Start Date
+                </label>
+                <input
+                  id="startDate"
+                  type="date"
+                  value={formData.startDate || ''}
+                  onChange={(e) => handleInputChange('startDate', e.target.value)}
+                  className={`${styles.input} ${errors.startDate ? styles.inputError : ''}`}
+                  required
+                />
+                {formData.renewsOn && (
+                  <div className={styles.calculatedDate}>
+                    Next renewal: {new Date(formData.renewsOn).toLocaleDateString()}
+                  </div>
+                )}
+              </div>
+            )}
+            
+            {(errors.renewsOn || errors.startDate || errors.date) && (
+              <span className={styles.error}>
+                {errors.renewsOn || errors.startDate || errors.date}
+              </span>
+            )}
           </div>
 
           <div className={styles.field}>

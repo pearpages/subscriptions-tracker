@@ -39,7 +39,7 @@ beforeEach(() => {
 })
 
 describe('Subscription Service', () => {
-  it('should create a new subscription', async () => {
+  it('should create a new subscription with renewal date', async () => {
     const subscriptionData: SubscriptionFormData = {
       name: 'Netflix',
       price: 999, // €9.99 in cents
@@ -57,9 +57,26 @@ describe('Subscription Service', () => {
     expect(subscription.currency).toBe('EUR')
     expect(subscription.period).toBe('monthly')
     expect(subscription.renewsOn).toBe('2025-08-15')
+    expect(subscription.startDate).toBe('2025-07-15') // Calculated from renewsOn
     expect(subscription.category).toBe('Streaming')
     expect(subscription.createdAt).toBeDefined()
     expect(subscription.updatedAt).toBeDefined()
+  })
+
+  it('should create a new subscription with start date', async () => {
+    const subscriptionData: SubscriptionFormData = {
+      name: 'Apple Music',
+      price: 999,
+      currency: 'EUR',
+      period: 'monthly',
+      startDate: '2025-07-15',
+      category: 'Music'
+    }
+
+    const subscription = await createSubscription(subscriptionData)
+
+    expect(subscription.startDate).toBe('2025-07-15')
+    expect(subscription.renewsOn).toBe('2025-08-15') // Calculated from startDate
   })
 
   it('should retrieve all subscriptions', async () => {

@@ -1,5 +1,6 @@
 import localforage from 'localforage';
 import type { Subscription, SubscriptionFormData } from '../types/subscription';
+import { calculateRenewalDate, calculateStartDate } from '../utils/subscriptionUtils';
 
 // Configure localforage
 localforage.config({
@@ -102,9 +103,31 @@ export async function createSubscription(data: SubscriptionFormData): Promise<Su
     const subscriptions = await getAllSubscriptions();
     const now = getCurrentTimestamp();
     
+    // Handle date logic: ensure both startDate and renewsOn are populated
+    let startDate = data.startDate;
+    let renewsOn = data.renewsOn;
+    
+    if (!startDate && renewsOn) {
+      // Calculate startDate from renewsOn
+      startDate = calculateStartDate(renewsOn, data.period);
+    } else if (startDate && !renewsOn) {
+      // Calculate renewsOn from startDate
+      renewsOn = calculateRenewalDate(startDate, data.period);
+    } else if (!startDate && !renewsOn) {
+      // This should be caught by validation, but provide fallback
+      throw new Error('Either start date or renewal date must be provided');
+    }
+    
     const newSubscription: Subscription = {
       id: generateId(),
-      ...data,
+      name: data.name,
+      price: data.price,
+      currency: data.currency,
+      period: data.period,
+      startDate,
+      renewsOn,
+      category: data.category,
+      notes: data.notes,
       createdAt: now,
       updatedAt: now
     };
@@ -131,9 +154,35 @@ export async function updateSubscription(id: string, data: Partial<SubscriptionF
       throw new Error('Subscription not found');
     }
     
+    const existing = subscriptions[index];
+    
+    // Handle date logic if period or dates are being updated
+    let startDate = data.startDate ?? existing.startDate;
+    let renewsOn = data.renewsOn ?? existing.renewsOn;
+    const period = data.period ?? existing.period;
+    
+    // If period changed, recalculate the missing date
+    if (data.period && data.period !== existing.period) {
+      if (startDate && !data.renewsOn) {
+        renewsOn = calculateRenewalDate(startDate, period);
+      } else if (renewsOn && !data.startDate) {
+        startDate = calculateStartDate(renewsOn, period);
+      }
+    }
+    
+    // If only one date is provided, calculate the other
+    if (data.startDate && !data.renewsOn && !renewsOn) {
+      renewsOn = calculateRenewalDate(data.startDate, period);
+    } else if (data.renewsOn && !data.startDate && !startDate) {
+      startDate = calculateStartDate(data.renewsOn, period);
+    }
+    
     const updatedSubscription: Subscription = {
-      ...subscriptions[index],
+      ...existing,
       ...data,
+      startDate,
+      renewsOn,
+      period,
       updatedAt: getCurrentTimestamp()
     };
     

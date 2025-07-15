@@ -7,7 +7,8 @@ export interface Subscription {
   price: number;         // stored in minor units (e.g., cents)
   currency: string;      // ISO 4217, default comes from locale
   period: 'daily' | 'weekly' | 'monthly' | 'yearly'; // billing cadence
-  renewsOn: string;      // ISO 8601 date (YYYY-MM-DD)
+  startDate?: string;    // ISO 8601 date (YYYY-MM-DD) - when subscription started
+  renewsOn?: string;     // ISO 8601 date (YYYY-MM-DD) - next renewal date
   category?: string;     // "Streaming", "Utilities", etc.
   notes?: string;        // optional free‑text
   createdAt: string;     // ISO 8601 timestamp
@@ -22,7 +23,8 @@ export interface SubscriptionFormData {
   price: number;
   currency: string;
   period: Subscription['period'];
-  renewsOn: string;
+  startDate?: string;
+  renewsOn?: string;
   category?: string;
   notes?: string;
 }
